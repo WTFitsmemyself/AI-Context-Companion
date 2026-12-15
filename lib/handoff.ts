@@ -1,10 +1,17 @@
-import type { CapsuleOptions, Conversation, Message, Settings } from './types';
+import type { CapsuleOptions, Conversation, Handoff, Message, Settings } from './types';
 import { DEFAULT_CAPSULE_OPTIONS } from './types';
 import { PROVIDERS } from './providers';
 import { completeWithSettings } from './llm';
 
 const SENT = /(?<=[.!?])\s+|\n+/;
 const clip = (s: string, n: number) => (s.length > n ? s.slice(0, n).trimEnd() + '…' : s);
+
+// The popup list stays compact until the user expands it; every retained entry is one click away.
+export const SAVED_HANDOFFS_INITIAL = 6;
+
+export function visibleHandoffs(history: Handoff[], showAll: boolean): Handoff[] {
+  return showAll ? history : history.slice(0, SAVED_HANDOFFS_INITIAL);
+}
 
 function sentences(text: string): string[] {
   return text

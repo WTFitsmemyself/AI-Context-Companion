@@ -3,7 +3,14 @@ import { Btn, Card, Muted, useFlash, useItem } from '../ui';
 import { askTab } from '@/lib/tab';
 import { getSettings, handoffsItem, pendingItem, supportBannerDismissedAtItem } from '@/lib/storage';
 import { getActiveSupportUrl, shouldShowSupportPrompt } from '@/lib/support';
-import { buildHandoff, renderCapsule, sanitizeSecrets, type HandoffSections } from '@/lib/handoff';
+import {
+  buildHandoff,
+  renderCapsule,
+  sanitizeSecrets,
+  SAVED_HANDOFFS_INITIAL,
+  visibleHandoffs,
+  type HandoffSections,
+} from '@/lib/handoff';
 import { PROVIDERS, PROVIDER_IDS } from '@/lib/providers';
 import { formatTokenCount, estimateConversationTokens } from '@/lib/tokens';
 import { browser } from '#imports';
@@ -25,6 +32,7 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
   const [supportDismissedAt, setSupportDismissedAt] = useItem<number>(supportBannerDismissedAtItem, 0);
   const [handoffSuccess, setHandoffSuccess] = useState(false);
   const [mode, setMode] = useState<'chat' | 'code'>('chat');
+  const [showAllHandoffs, setShowAllHandoffs] = useState(false);
 
   const capture = async () => {
     setBusy(true);
@@ -241,7 +249,7 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
       {history.length > 0 && (
         <Card className="flex flex-col gap-1.5">
           <span className="text-[12px] text-white/50">Saved handoffs</span>
-          {history.slice(0, 6).map((h) => (
+          {visibleHandoffs(history, showAllHandoffs).map((h) => (
             <div key={h.id} className="flex items-center justify-between gap-2">
               <button
                 className="min-w-0 text-left"
@@ -263,6 +271,16 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
               </button>
             </div>
           ))}
+          {history.length > SAVED_HANDOFFS_INITIAL && (
+            <button
+              type="button"
+              aria-expanded={showAllHandoffs}
+              className="text-left text-[11px] text-sky-300 hover:text-sky-200"
+              onClick={() => setShowAllHandoffs((v) => !v)}
+            >
+              {showAllHandoffs ? 'Show fewer' : `Show all (${history.length})`}
+            </button>
+          )}
         </Card>
       )}
 
