@@ -39,9 +39,9 @@ For each provider:
 - [ ] Open a synthetic conversation.
 - [ ] Capture the conversation using Chat Handoff.
 - [ ] Verify that the capsule is generated.
-- [ ] Verify that the capsule can be copied.
-- [ ] Verify that Markdown export works.
-- [ ] Verify that TXT export works.
+- [ ] Verify that the current capsule can be copied to the clipboard.
+- [ ] Export the capsule as a Markdown (`.md`) file.
+- [ ] Verify that the downloaded Markdown file opens and shows the capsule content.
 - [ ] Verify that transcript inclusion works.
 - [ ] Select the provider as the destination.
 - [ ] Verify that the destination chat opens.
