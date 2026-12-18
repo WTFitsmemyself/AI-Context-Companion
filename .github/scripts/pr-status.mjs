@@ -3,6 +3,25 @@ export const READY_TO_MERGE_LABEL = 'ready-to-merge';
 export const NEEDS_FIXES_LABEL = 'needs-fixes';
 
 /**
+ * Classifies a workflow run conclusion for both the summary badge and the
+ * status labels, so the two can never disagree about what counts as a
+ * success or a failure. Anything unrecognised (cancelled, neutral,
+ * skipped, missing, ...) is 'other' and keeps the existing fallback
+ * behaviour in both places.
+ */
+function classifyConclusion(conclusion) {
+  if (conclusion === 'success') return 'success';
+  if (
+    conclusion === 'failure' ||
+    conclusion === 'timed_out' ||
+    conclusion === 'action_required'
+  ) {
+    return 'failure';
+  }
+  return 'other';
+}
+
+/**
  * Groups changed PR files by project area and computes line stats.
  */
 export function summarizeChangedFiles(files) {
@@ -51,12 +70,11 @@ export function summarizeChangedFiles(files) {
  * Builds the markdown PR summary comment body.
  */
 export function formatPrSummaryComment({ conclusion, jobs, filesSummary, runUrl }) {
-  const isSuccess = conclusion === 'success';
-  const isFailure = conclusion === 'failure' || conclusion === 'timed_out' || conclusion === 'action_required';
+  const status = classifyConclusion(conclusion);
 
-  const badge = isSuccess
+  const badge = status === 'success'
     ? 'Ready to merge (`ready-to-merge`)'
-    : isFailure
+    : status === 'failure'
       ? 'Needs fixes (`needs-fixes`)'
       : `CI ${conclusion || 'completed'}`;
 
@@ -147,15 +165,14 @@ export async function syncPrStatusAndSummary({ github, owner, repo, workflowRun 
   const jobs = jobsData.jobs || [];
 
   const conclusion = workflowRun.conclusion;
-  const isSuccess = conclusion === 'success';
-  const isFailure = conclusion === 'failure' || conclusion === 'timed_out' || conclusion === 'action_required';
+  const status = classifyConclusion(conclusion);
 
   const updatedPrs = [];
 
   for (const pr of prs) {
     const existingLabels = new Set((pr.labels || []).map((l) => l.name));
 
-    if (isSuccess) {
+    if (status === 'success') {
       if (!existingLabels.has(READY_TO_MERGE_LABEL)) {
         await github.rest.issues.addLabels({
           owner,
@@ -172,7 +189,7 @@ export async function syncPrStatusAndSummary({ github, owner, repo, workflowRun 
           name: NEEDS_FIXES_LABEL,
         }).catch(() => {});
       }
-    } else if (isFailure) {
+    } else if (status === 'failure') {
       if (!existingLabels.has(NEEDS_FIXES_LABEL)) {
         await github.rest.issues.addLabels({
           owner,
