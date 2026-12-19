@@ -1,6 +1,106 @@
 export const PR_STATUS_MARKER = '<!-- pr-status-summary -->';
 export const READY_TO_MERGE_LABEL = 'ready-to-merge';
 export const NEEDS_FIXES_LABEL = 'needs-fixes';
+export const RESOLVE_CONFLICTS_LABEL = 'resolve conflicts';
+
+function sleep(ms) {
+  return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
+}
+
+export function isPrConflicted(pr) {
+  return pr?.mergeable === false || pr?.mergeable_state === 'dirty';
+}
+
+/**
+ * Resolves a PR's mergeable state, retrying briefly if GitHub is still computing it (`null`).
+ */
+export async function resolvePrMergeable({
+  github,
+  owner,
+  repo,
+  pullNumber,
+  initialPr = null,
+  maxAttempts = 3,
+  delayMs = 2000,
+}) {
+  let pr = initialPr;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    if (pr && (typeof pr.mergeable === 'boolean' || pr.mergeable_state === 'dirty')) {
+      return pr;
+    }
+    if (attempt > 0) {
+      await sleep(delayMs);
+    }
+    const { data } = await github.rest.pulls.get({ owner, repo, pull_number: pullNumber });
+    pr = data;
+  }
+  return pr;
+}
+
+/**
+ * Adds `resolve conflicts` (and removes `ready-to-merge`) when conflicted;
+ * removes `resolve conflicts` when conflicts are resolved.
+ */
+export async function syncConflictLabelForPr({ github, owner, repo, pr, delayMs = 2000 }) {
+  const resolvedPr = await resolvePrMergeable({
+    github,
+    owner,
+    repo,
+    pullNumber: pr.number,
+    initialPr: pr,
+    delayMs,
+  });
+  const conflicted = isPrConflicted(resolvedPr);
+  const existingLabels = new Set((resolvedPr?.labels || []).map((l) => l.name));
+
+  if (conflicted) {
+    if (!existingLabels.has(RESOLVE_CONFLICTS_LABEL)) {
+      await github.rest.issues.addLabels({
+        owner,
+        repo,
+        issue_number: pr.number,
+        labels: [RESOLVE_CONFLICTS_LABEL],
+      });
+    }
+    if (existingLabels.has(READY_TO_MERGE_LABEL)) {
+      await github.rest.issues.removeLabel({
+        owner,
+        repo,
+        issue_number: pr.number,
+        name: READY_TO_MERGE_LABEL,
+      }).catch(() => {});
+    }
+    return { prNumber: pr.number, conflicted: true };
+  }
+
+  if (resolvedPr?.mergeable === true && existingLabels.has(RESOLVE_CONFLICTS_LABEL)) {
+    await github.rest.issues.removeLabel({
+      owner,
+      repo,
+      issue_number: pr.number,
+      name: RESOLVE_CONFLICTS_LABEL,
+    }).catch(() => {});
+  }
+
+  return { prNumber: pr.number, conflicted: false, mergeable: resolvedPr?.mergeable ?? null };
+}
+
+/**
+ * Checks all open PRs for merge conflicts (e.g., after a push to `main`).
+ */
+export async function syncAllOpenPrConflicts({ github, owner, repo, delayMs = 2000 }) {
+  const openPrs = await github.paginate(github.rest.pulls.list, {
+    owner,
+    repo,
+    state: 'open',
+    per_page: 100,
+  });
+  const results = [];
+  for (const pr of openPrs) {
+    results.push(await syncConflictLabelForPr({ github, owner, repo, pr, delayMs }));
+  }
+  return results;
+}
 
 /**
  * Classifies a workflow run conclusion for both the summary badge and the
@@ -170,9 +270,10 @@ export async function syncPrStatusAndSummary({ github, owner, repo, workflowRun 
   const updatedPrs = [];
 
   for (const pr of prs) {
+    const conflictState = await syncConflictLabelForPr({ github, owner, repo, pr });
     const existingLabels = new Set((pr.labels || []).map((l) => l.name));
 
-    if (status === 'success') {
+    if (status === 'success' && !conflictState.conflicted) {
       if (!existingLabels.has(READY_TO_MERGE_LABEL)) {
         await github.rest.issues.addLabels({
           owner,

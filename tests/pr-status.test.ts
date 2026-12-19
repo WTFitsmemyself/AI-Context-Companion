@@ -3,7 +3,10 @@ import {
   NEEDS_FIXES_LABEL,
   PR_STATUS_MARKER,
   READY_TO_MERGE_LABEL,
+  RESOLVE_CONFLICTS_LABEL,
   summarizeChangedFiles,
+  syncAllOpenPrConflicts,
+  syncConflictLabelForPr,
   syncPrStatusAndSummary,
 } from '../.github/scripts/pr-status.mjs';
 
@@ -38,6 +41,7 @@ describe('PR Summary & Status Labels', () => {
             data: {
               number: 23,
               state: 'open',
+              mergeable: true,
               labels: [{ name: NEEDS_FIXES_LABEL }],
             },
           })),
@@ -106,6 +110,7 @@ describe('PR Summary & Status Labels', () => {
               {
                 number: 25,
                 state: 'open',
+                mergeable: true,
                 head: { sha: 'fork-sha-99' },
                 labels: [{ name: READY_TO_MERGE_LABEL }],
               },
@@ -159,6 +164,63 @@ describe('PR Summary & Status Labels', () => {
       }),
     );
   });
+
+  it('adds resolve conflicts and removes ready-to-merge when PR has conflicts, and removes it when resolved', async () => {
+    const addLabels = vi.fn(async () => {});
+    const removeLabel = vi.fn(async () => {});
+
+    const githubConflicted = {
+      paginate: vi.fn(async (fn: any, p: any) => fn(p)),
+      rest: {
+        pulls: {
+          get: vi
+            .fn()
+            .mockResolvedValueOnce({ data: { number: 40, mergeable: null, labels: [{ name: READY_TO_MERGE_LABEL }] } })
+            .mockResolvedValueOnce({ data: { number: 40, mergeable: false, mergeable_state: 'dirty', labels: [{ name: READY_TO_MERGE_LABEL }] } }),
+        },
+        issues: { addLabels, removeLabel },
+      },
+    };
+
+    const res1 = await syncConflictLabelForPr({
+      github: githubConflicted,
+      owner: 'vib3withsimran',
+      repo: 'AI-Context-Companion',
+      pr: { number: 40, mergeable: null, labels: [{ name: READY_TO_MERGE_LABEL }] },
+      delayMs: 0,
+    });
+    expect(res1.conflicted).toBe(true);
+    expect(addLabels).toHaveBeenCalledWith(
+      expect.objectContaining({ issue_number: 40, labels: [RESOLVE_CONFLICTS_LABEL] }),
+    );
+    expect(removeLabel).toHaveBeenCalledWith(
+      expect.objectContaining({ issue_number: 40, name: READY_TO_MERGE_LABEL }),
+    );
+
+    const removeLabel2 = vi.fn(async () => {});
+    const githubClean = {
+      paginate: vi.fn(async (fn: any, p: any) => fn(p)),
+      rest: {
+        pulls: {
+          list: vi.fn(async () => [
+            { number: 40, mergeable: true, labels: [{ name: RESOLVE_CONFLICTS_LABEL }] },
+          ]),
+        },
+        issues: { addLabels: vi.fn(async () => {}), removeLabel: removeLabel2 },
+      },
+    };
+
+    const res2 = await syncAllOpenPrConflicts({
+      github: githubClean,
+      owner: 'vib3withsimran',
+      repo: 'AI-Context-Companion',
+      delayMs: 0,
+    });
+    expect(res2).toEqual([{ prNumber: 40, conflicted: false, mergeable: true }]);
+    expect(removeLabel2).toHaveBeenCalledWith(
+      expect.objectContaining({ issue_number: 40, name: RESOLVE_CONFLICTS_LABEL }),
+    );
+  });
 });
 
 describe('CI conclusion classification (summary + labels agree)', () => {
@@ -177,6 +239,7 @@ describe('CI conclusion classification (summary + labels agree)', () => {
             data: {
               number: 31,
               state: 'open',
+              mergeable: true,
               labels: existingLabels.map((name) => ({ name })),
             },
           })),
