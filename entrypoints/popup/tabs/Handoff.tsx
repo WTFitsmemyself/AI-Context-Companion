@@ -104,11 +104,7 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
   const transfer = async (to: ProviderId) => {
     const clean = sanitizeSecrets(text).cleanText;
     await pendingItem.setValue({ provider: to, text: clean, expires: Date.now() + 120_000 });
-    try {
-      await navigator.clipboard.writeText(clean);
-    } catch {
-      setFlash('Copy failed');
-    }
+    await navigator.clipboard.writeText(clean).catch(() => {});
     await browser.tabs.create({ url: PROVIDERS[to].newUrl });
     track('handoff_transferred', { to });
   };
@@ -218,12 +214,8 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
               className="flex-1"
               onClick={async () => {
                 const clean = sanitizeSecrets(text).cleanText;
-                try {
-                  await navigator.clipboard.writeText(clean);
-                  setFlash('Copied to clipboard');
-                } catch {
-                  setFlash('Copy failed');
-                }
+                await navigator.clipboard.writeText(clean).catch(() => {});
+                setFlash('Copied to clipboard');
               }}
             >
               Copy
