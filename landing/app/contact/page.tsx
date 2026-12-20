@@ -6,6 +6,18 @@ import { ArrowLeft, Mail, Clock, MapPin, ShieldAlert, Send, CheckCircle2, AlertC
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "mssimran54321@gmail.com";
 
+const SUBJECT_PREFIX = "[AI Context Companion]";
+
+export function formatContactSubject(subject: string): string {
+  const trimmedSubject = subject.trim();
+
+  if (trimmedSubject.toLowerCase().startsWith(SUBJECT_PREFIX.toLowerCase())) {
+    return trimmedSubject;
+  }
+
+  return `${SUBJECT_PREFIX} ${trimmedSubject}`;
+}
+
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
@@ -41,6 +53,7 @@ export default function ContactPage() {
           access_key: accessKey,
           from_name: "AI Context Companion Inquiry",
           ...formData,
+          subject: formatContactSubject(formData.subject),
         }),
       });
 
