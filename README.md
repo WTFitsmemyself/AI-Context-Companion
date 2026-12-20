@@ -36,7 +36,7 @@ Rewrite rough prompts into clear, actionable requests using four presets (`Clear
 - [![Watch Prompt Improver Video ShowCase](https://img.youtube.com/vi/B5h8ArNfOig/maxresdefault.jpg)](https://www.youtube.com/watch?v=B5h8ArNfOig)
 
 ### 3. Chat Handoff
-Capture an active thread locally (`Alt+H` on Windows/Linux, `Command+Shift+H` on macOS) into a modular **Context Capsule** (`Goal`, `What Failed`, `Decisions`, `Code`, `Next Steps`, `Transcript`). Copy as Markdown/XML, export `.md`, or insert directly into another AI chat composer — **never auto-sent**; you review and press Enter.
+Capture an active thread locally (`Alt+H` on Windows/Linux, `Command+Shift+H` on macOS) into a modular **Context Capsule** (`Goal`, `What Failed`, `Decisions`, `Code`, `Next Steps`, `Transcript`). Copy the capsule to the clipboard, export it as a `.md` file, or insert it directly into another AI chat composer — **never auto-sent**; you review and press Enter.
 
 - [![Watch Chat Handoff Video ShowCase](https://img.youtube.com/vi/65OYVfCaSvY/maxresdefault.jpg)](https://www.youtube.com/watch?v=65OYVfCaSvY)
 
