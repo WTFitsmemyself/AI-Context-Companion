@@ -171,6 +171,54 @@ describe('Phase 4 PR Policy & Label Sync', () => {
     expect(res.preservedCount).toBe(1);
   });
 
+  it('plans label changes in dry-run mode without making write calls', async () => {
+    const yamlText = `
+- name: New
+  color: "00ff00"
+  description: "A newly configured label"
+- name: Update
+  color: "ff0000"
+  description: "Updated description"
+- name: Keep
+  color: "0000ff"
+  description: "Unchanged label"
+`;
+
+    const github = {
+      paginate: vi.fn(async (fn: any, params: any) => fn(params)),
+      rest: {
+        issues: {
+          listLabelsForRepo: vi.fn(async () => [
+            { name: 'Update', color: '000000', description: 'Old description' },
+            { name: 'Keep', color: '0000ff', description: 'Unchanged label' },
+            { name: 'Other', color: 'ffffff', description: 'Unconfigured label' },
+          ]),
+          createLabel: vi.fn(async () => {}),
+          updateLabel: vi.fn(async () => {}),
+          deleteLabel: vi.fn(async () => {}),
+        },
+      },
+    };
+
+    const result = await syncLabels({
+      github,
+      owner: 'vib3withsimran',
+      repo: 'AI-Context-Companion',
+      yamlText,
+      dryRun: true,
+    });
+
+    expect(result).toEqual({
+      created: ['New'],
+      updated: ['Update'],
+      unchanged: ['Keep'],
+      preservedCount: 1,
+    });
+    expect(github.rest.issues.createLabel).not.toHaveBeenCalled();
+    expect(github.rest.issues.updateLabel).not.toHaveBeenCalled();
+    expect(github.rest.issues.deleteLabel).not.toHaveBeenCalled();
+  });
+
   it('detects Winter of Social Code only when checked or explicitly written and applies wocs label', async () => {
     const uncheckedBody = `
 ## Contribution Program
