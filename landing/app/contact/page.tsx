@@ -2,21 +2,10 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { formatContactSubject } from "@/lib/contact-subject";
 import { ArrowLeft, Mail, Clock, MapPin, ShieldAlert, Send, CheckCircle2, AlertCircle } from "lucide-react";
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "mssimran54321@gmail.com";
-
-const SUBJECT_PREFIX = "[AI Context Companion]";
-
-export function formatContactSubject(subject: string): string {
-  const trimmedSubject = subject.trim();
-
-  if (trimmedSubject.toLowerCase().startsWith(SUBJECT_PREFIX.toLowerCase())) {
-    return trimmedSubject;
-  }
-
-  return `${SUBJECT_PREFIX} ${trimmedSubject}`;
-}
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
