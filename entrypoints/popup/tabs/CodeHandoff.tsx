@@ -256,29 +256,57 @@ export default function CodeHandoff() {
       {zipInfo && <Muted className="text-emerald-300">{zipInfo}</Muted>}
       {err && <Muted className="text-rose-300">{err}</Muted>}
 
+      {!capsule && !progress && !health && !err && !busy && !zipInfo && (
+        <Card className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-semibold text-white/90">Start a code handoff</span>
+          <Muted>Capture Code State to collect code and conversation progress from your active AI chat.</Muted>
+          <Muted>
+            Use Checkpoint to add a structured progress marker to the conversation for a clearer handoff later.
+          </Muted>
+          <Muted>You can also drop or attach a project ZIP to include local files.</Muted>
+        </Card>
+      )}
+
       {health && (
         <div
-          className={`flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-[11px] ${
+          className={`flex items-start justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] ${
             health.ok
               ? 'border-emerald-400/25 bg-emerald-500/10 text-emerald-200'
               : 'border-amber-400/30 bg-amber-500/15 text-amber-200'
           }`}
         >
-          <span>
-            {health.ok
-              ? `Selectors healthy (${health.matchedCodeBlocks} blocks)`
-              : `Selectors degraded: ${health.broken.join(', ')}`}
+          <span className="min-w-0 flex-1">
+            {health.ok ? (
+              `Selectors healthy (${health.matchedCodeBlocks} blocks)`
+            ) : (
+              <>
+                {health.matchedMessages === 0 && (
+                  <span>
+                    The extension couldn't identify the expected conversation elements. Reload the AI chat tab and try
+                    capturing again.
+                  </span>
+                )}
+                {health.missedArtifactCards > 0 && (
+                  <span>
+                    {health.matchedMessages === 0 ? ' ' : ''}
+                    Some downloadable file cards weren't recognized. Download the project ZIP and attach it below to
+                    include those files.
+                  </span>
+                )}
+                {health.matchedMessages > 0 && health.missedArtifactCards === 0 && (
+                  <span>
+                    Some page elements couldn't be recognized. Reload the AI chat tab and try capturing again.
+                  </span>
+                )}
+              </>
+            )}
             {isExperimentalCodingSource(sourceProvider) && (
               <span className="ml-1.5 rounded bg-amber-500/20 px-1 py-0.5 text-[9.5px] text-amber-200">
                 Experimental source capture
               </span>
             )}
           </span>
-          <button
-            type="button"
-            onClick={copyDiagnostics}
-            className="underline text-[10.5px] hover:text-white"
-          >
+          <button type="button" onClick={copyDiagnostics} className="shrink-0 underline text-[10.5px] hover:text-white">
             Copy diagnostics
           </button>
         </div>
@@ -297,6 +325,12 @@ export default function CodeHandoff() {
             )}
           </div>
           <p className="text-[11px] text-white/70 line-clamp-2">{progress.goal}</p>
+          {progress.source === 'heuristic' && (
+            <Muted>
+              This is an estimate inferred from conversation content. It may be incomplete, so review it before using
+              the handoff.
+            </Muted>
+          )}
         </Card>
       )}
 
@@ -335,9 +369,7 @@ export default function CodeHandoff() {
             <span>
               ~{capsule.tokenEstimate.toLocaleString()} / {capsule.budgetTokens.toLocaleString()} tok (approx)
             </span>
-            <span className="text-emerald-300">
-              🛡️ {capsule.redactedCount} redacted (best-effort)
-            </span>
+            <span className="text-emerald-300">🛡️ {capsule.redactedCount} redacted (best-effort)</span>
           </div>
 
           {artifacts.length > 0 && (
@@ -348,11 +380,7 @@ export default function CodeHandoff() {
                   className="flex items-center justify-between gap-1.5 rounded-lg bg-white/5 px-2 py-1 text-[11px]"
                 >
                   <label className="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedIds.has(a.id)}
-                      onChange={() => toggleFile(a.id)}
-                    />
+                    <input type="checkbox" checked={selectedIds.has(a.id)} onChange={() => toggleFile(a.id)} />
                     {renamingId === a.id ? (
                       <input
                         value={renameDraft}

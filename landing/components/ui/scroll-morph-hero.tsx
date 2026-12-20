@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import { getChromeStoreUrl } from "@/lib/chrome-store-url";
 import { motion, useTransform, useSpring, useMotionValue } from "framer-motion";
 
 // --- Utility ---
@@ -276,14 +277,7 @@ export default function IntroAnimation() {
     const contentOpacity = useTransform(smoothMorph, [0.8, 1], [0, 1]);
     const contentY = useTransform(smoothMorph, [0.8, 1], [20, 0]);
 
-    const storeUrl = useMemo(() => {
-        const rawUrl =
-            process.env.NEXT_PUBLIC_CHROME_STORE_URL ||
-            "https://chromewebstore.google.com/detail/ai-context-companion/dchpdeefnchcehnjjeggbamkmehhmahp";
-        return rawUrl.includes("utm_source=")
-            ? rawUrl
-            : `${rawUrl}${rawUrl.includes("?") ? "&" : "?"}utm_source=website`;
-    }, []);
+    const storeUrl = useMemo(() => getChromeStoreUrl("website"), []);
 
     return (
         <div ref={containerRef} className="relative w-full h-full bg-[#FAFAF8] overflow-hidden">
