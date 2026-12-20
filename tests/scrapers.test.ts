@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { scrapeMessages, detectLimitWarning } from '@/lib/scrapers';
+import { scrapeMessages, detectLimitWarning, userMessageCount } from '@/lib/scrapers';
 
 describe('Provider DOM Scrapers & Radar', () => {
   beforeEach(() => {
@@ -109,6 +109,73 @@ describe('Provider DOM Scrapers & Radar', () => {
       expect(messages.length).toBe(2);
       expect(messages[0].role).toBe('user');
       expect(messages[1].role).toBe('assistant');
+    });
+  });
+
+  describe('Perplexity Scraper', () => {
+    it('scrapes Perplexity query and markdown-content turns and counts user turns', () => {
+      document.body.innerHTML = `
+        <main>
+          <div class="group/query">What is WebAssembly?</div>
+          <div id="markdown-content-1">WebAssembly is a binary instruction format for web browsers.</div>
+        </main>
+      `;
+
+      const { messages, structured } = scrapeMessages('perplexity');
+      expect(structured).toBe(true);
+      expect(messages).toEqual([
+        { role: 'user', text: 'What is WebAssembly?' },
+        {
+          role: 'assistant',
+          text: 'WebAssembly is a binary instruction format for web browsers.',
+        },
+      ]);
+      expect(userMessageCount('perplexity')).toBe(1);
+    });
+  });
+
+  describe('Grok Scraper', () => {
+    it('scrapes Grok message-bubble turns and counts user turns', () => {
+      document.body.innerHTML = `
+        <main>
+          <div class="items-end">
+            <div class="message-bubble">Summarize CRDTs in one line.</div>
+          </div>
+          <div class="items-start">
+            <div class="message-bubble">CRDTs are data structures that merge concurrently without conflicts.</div>
+          </div>
+        </main>
+      `;
+
+      const { messages, structured } = scrapeMessages('grok');
+      expect(structured).toBe(true);
+      expect(messages).toEqual([
+        { role: 'user', text: 'Summarize CRDTs in one line.' },
+        {
+          role: 'assistant',
+          text: 'CRDTs are data structures that merge concurrently without conflicts.',
+        },
+      ]);
+      expect(userMessageCount('grok')).toBe(1);
+    });
+  });
+
+  describe('Copilot Scraper', () => {
+    it('scrapes Copilot user-message and ai-message turns and counts user turns', () => {
+      document.body.innerHTML = `
+        <main>
+          <div data-content="user-message">How does HTTP/3 differ from HTTP/2?</div>
+          <div data-content="ai-message">HTTP/3 runs over QUIC instead of TCP.</div>
+        </main>
+      `;
+
+      const { messages, structured } = scrapeMessages('copilot');
+      expect(structured).toBe(true);
+      expect(messages).toEqual([
+        { role: 'user', text: 'How does HTTP/3 differ from HTTP/2?' },
+        { role: 'assistant', text: 'HTTP/3 runs over QUIC instead of TCP.' },
+      ]);
+      expect(userMessageCount('copilot')).toBe(1);
     });
   });
 });
