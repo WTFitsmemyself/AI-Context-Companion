@@ -12,6 +12,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './'),
+      '#imports': path.resolve(__dirname, './tests/mocks/wxt-imports.ts'),
     },
   },
 });

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { getChromeStoreUrl } from "@/lib/chrome-store-url";
 import { CheckCircle2, HeartHandshake } from "lucide-react";
 
 const REASONS = [
@@ -13,12 +14,7 @@ const REASONS = [
   "Other",
 ];
 
-const rawStoreUrl =
-  process.env.NEXT_PUBLIC_CHROME_STORE_URL ||
-  "https://chromewebstore.google.com/detail/ai-context-companion/dchpdeefnchcehnjjeggbamkmehhmahp";
-const REINSTALL_URL = rawStoreUrl.includes("utm_source=")
-  ? rawStoreUrl.replace(/utm_source=[^&]+/, "utm_source=uninstall")
-  : `${rawStoreUrl}${rawStoreUrl.includes("?") ? "&" : "?"}utm_source=uninstall`;
+const REINSTALL_URL = getChromeStoreUrl("uninstall");
 
 export default function UninstallPage() {
   const [reason, setReason] = useState("");
@@ -89,7 +85,14 @@ export default function UninstallPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
+              <fieldset
+                className="space-y-2 min-w-0 border-0 p-0 m-0"
+                aria-describedby={error ? "reason-error" : undefined}
+              >
+                <legend className="sr-only">
+                  What is the main reason you are uninstalling AI Context Companion?
+                </legend>
+
                 {REASONS.map((item) => (
                   <label
                     key={item}
@@ -104,6 +107,7 @@ export default function UninstallPage() {
                       name="reason"
                       value={item}
                       checked={reason === item}
+                      aria-invalid={error ? true : undefined}
                       onChange={() => {
                         setReason(item);
                         setError("");
@@ -113,13 +117,17 @@ export default function UninstallPage() {
                     <span>{item}</span>
                   </label>
                 ))}
-              </div>
+              </fieldset>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-zinc-600 block">
+                <label
+                  htmlFor="feedback-details"
+                  className="text-xs font-medium text-zinc-600 block"
+                >
                   Anything else you&apos;d like us to fix? (optional)
                 </label>
                 <textarea
+                  id="feedback-details"
                   rows={3}
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
@@ -128,7 +136,15 @@ export default function UninstallPage() {
                 />
               </div>
 
-              {error && <p className="text-xs text-rose-600 font-medium">{error}</p>}
+              {error && (
+                <p
+                  id="reason-error"
+                  role="alert"
+                  className="text-xs text-rose-600 font-medium"
+                >
+                  {error}
+                </p>
+              )}
 
               <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-1">
                 <p className="text-xs text-zinc-500 leading-snug">

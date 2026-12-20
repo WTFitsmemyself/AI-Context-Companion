@@ -16,8 +16,8 @@ Code-driven Remotion (`1920×1080 @ 60 fps`) motion-design studio for **AI Conte
 
 ```bash
 cd promo-video
-npm ci
-npm run dev   # Launches Remotion Studio
+npm install
+npm run studio   # Launches Remotion Studio
 ```
 
 ## Typecheck & Rendering

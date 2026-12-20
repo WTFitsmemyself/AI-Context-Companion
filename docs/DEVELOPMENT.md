@@ -47,7 +47,7 @@ pnpm run dev
 
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select `.output/chrome-mv3`.
+3. Click **Load unpacked** and select `.output/chrome-mv3-dev` while the development server is running. To test a production build after `pnpm run build`, select `.output/chrome-mv3`.
 4. Reload any already-open AI chat tabs (`claude.ai`, `chatgpt.com`, etc.) so content scripts attach.
 
 ### Typecheck, Test, Build & Package

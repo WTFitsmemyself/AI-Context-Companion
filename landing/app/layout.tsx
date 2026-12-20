@@ -2,9 +2,10 @@ import './globals.css';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/react';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ai-context-companion.vercel.app'),
+  metadataBase: new URL(SITE_URL),
   title: 'AI Context Companion — 100% Free & Open Source AI Workflow Extension',
   description: '100% free, no login required. Carry clean context & coding state between Claude, ChatGPT, Gemini, and DeepSeek with local secret redaction and usage radar.',
   alternates: {
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'AI Context Companion — 100% Free & Open Source AI Workflow Extension',
     description: '100% free, no login required. Carry clean context & coding state between Claude, ChatGPT, Gemini, and DeepSeek locally.',
-    url: 'https://ai-context-companion.vercel.app',
+    url: SITE_URL,
     siteName: 'AI Context Companion',
     type: 'website',
   },
