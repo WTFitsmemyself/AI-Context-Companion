@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { formatContactSubject } from "@/lib/contact-subject";
 import { ArrowLeft, Mail, Clock, MapPin, ShieldAlert, Send, CheckCircle2, AlertCircle } from "lucide-react";
 
 const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "mssimran54321@gmail.com";
@@ -41,6 +42,7 @@ export default function ContactPage() {
           access_key: accessKey,
           from_name: "AI Context Companion Inquiry",
           ...formData,
+          subject: formatContactSubject(formData.subject),
         }),
       });
 
