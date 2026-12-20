@@ -7,7 +7,7 @@ This document outlines what AI Context Companion currently ships and potential d
 ## Completed (`v1.3.0`)
 
 - **100% Free & Open Source**: Removed all paid tiers, sign-in prompts, and extension cloud sync; added external voluntary support links.
-- **Chat Handoff**: Modular Context Capsules (`Goal`, `What Failed`, `Decisions`, `Code`, `Next Steps`, `Transcript`), Markdown/XML output, `.md` export, and unsent target composer insertion across 7 providers.
+- **Chat Handoff**: Modular Context Capsules (`Goal`, `What Failed`, `Decisions`, `Code`, `Next Steps`, `Transcript`), clipboard copy, `.md` export, and unsent target composer insertion across 7 providers.
 - **Coding-Aware Handoff**: Code block extraction, file versioning, `<<<HANDOFF_STATUS>>>` checkpoints, Claude `TurnStatus` reading, capped local `.zip` ingestion (`fflate`), provider-keyed `Lean`/`Full` token budgets, extension-origin IndexedDB 7-day snapshots, and `<handoff_data untrusted="true">` framing.
 - **Prompt Improver**: 4 presets (`Clear`, `Code`, `Structured`, `Concise`), Before/After diff, in-chat floating bar (`Alt+I` with Undo), and optional BYOK (`Gemini`, `Groq`, `OpenAI`, `Anthropic`).
 - **Usage Tracker**: Claude 5-hour & 7-day tracking with `claude.ai` badge, threshold/reset alerts, and local turn estimates for other providers.
