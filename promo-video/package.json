@@ -5,11 +5,11 @@
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "typecheck": "tsc --noEmit",
-    "render:16x9": "remotion render src/index.ts Main16x9 out/main-16x9.mp4",
-    "render:9x16": "remotion render src/index.ts Main9x16 out/main-9x16.mp4",
-    "render:1x1": "remotion render src/index.ts Main1x1 out/main-1x1.mp4",
-    "render:15s": "remotion render src/index.ts SocialCut15s out/social-15s.mp4",
-    "render:thumb": "remotion still src/index.ts Thumbnail out/thumbnail-1280x720.png"
+    "render:trailer": "remotion render src/index.ts ContextCompanionLaunchTrailer out/launch-trailer.mp4",
+    "render:usage": "remotion render src/index.ts UsageTrackerShowcaseV2 out/usage-tracker.mp4",
+    "render:prompt": "remotion render src/index.ts PromptImproverShowcaseV2 out/prompt-improver.mp4",
+    "render:handoff": "remotion render src/index.ts ContextHandoffShowcase out/context-handoff.mp4",
+    "render:motion-test": "remotion render src/index.ts CinematicMotionTest out/cinematic-motion-test.mp4"
   },
   "dependencies": {
     "react": "^18.3.1",
