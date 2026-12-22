@@ -24,8 +24,24 @@ npm run studio   # Launches Remotion Studio
 
 ```bash
 # Typecheck TypeScript
-npx tsc --noEmit
+npm run typecheck
+```
 
+### Render Shortcuts
+
+Each shortcut renders one registered composition to the listed output path.
+
+| Command | Composition | Output |
+|---|---|---|
+| `npm run render:trailer` | `ContextCompanionLaunchTrailer` | `out/launch-trailer.mp4` |
+| `npm run render:usage` | `UsageTrackerShowcaseV2` | `out/usage-tracker.mp4` |
+| `npm run render:prompt` | `PromptImproverShowcaseV2` | `out/prompt-improver.mp4` |
+| `npm run render:handoff` | `ContextHandoffShowcase` | `out/context-handoff.mp4` |
+| `npm run render:motion-test` | `CinematicMotionTest` | `out/cinematic-motion-test.mp4` |
+
+### Custom Renders
+
+```bash
 # Lightweight 0.5x preview (low CPU/RAM)
 npx remotion render src/index.ts ContextCompanionLaunchTrailer out/preview.mp4 --scale=0.5 --concurrency=1
 
