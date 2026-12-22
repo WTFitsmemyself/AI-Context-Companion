@@ -1,4 +1,36 @@
 const ADVISORY_MARKER = '<!-- pr-policy-advisory -->';
+export const WOCS_LABEL = 'wocs';
+
+/**
+ * Returns true if the PR body selects or specifies Winter of Social Code (WoCS).
+ * Ignores unchecked `- [ ]` template lines so default template text does not trigger.
+ */
+export function detectWocsProgram(prBody) {
+  const body = prBody || '';
+  // Strip HTML comments and unchecked markdown checkboxes before matching
+  const withoutComments = body.replace(/<!--[\s\S]*?-->/g, '');
+  const checkedRe = /^-\s*\[x\]\s*.*(?:winter\s+of\s+social\s+code|\bwocs\b)/im;
+  if (checkedRe.test(withoutComments)) return true;
+
+  // Also check explicit non-checkbox text inside `## Contribution Program` (e.g., `Other: Winter of Social Code`)
+  const sectionMatch = withoutComments.match(/##\s*Contribution Program\s*\n([\s\S]*?)(?=\n##\s|$)/i);
+  if (sectionMatch) {
+    const activeLines = sectionMatch[1]
+      .split(/\r?\n/)
+      .map((line) => {
+        if (/^\s*-\s*\[\s*\]\s*Other\s*:/i.test(line)) {
+          return line.replace(/^\s*-\s*\[\s*\]\s*Other\s*:/i, '');
+        }
+        return /^\s*-\s*\[\s*\]/.test(line) ? '' : line;
+      })
+      .join('\n');
+    if (/(?:winter\s+of\s+social\s+code|\bwocs\b)/i.test(activeLines)) {
+      return true;
+    }
+  }
+
+  return false;
+}
 
 export function isMaintainerOrDependabot(authorLogin, authorAssociation, owner) {
   if (authorLogin === 'dependabot[bot]' || authorLogin === 'dependabot') return true;
@@ -71,6 +103,15 @@ export async function validatePullRequestPolicy({
   authorLogin,
   authorAssociation,
 }) {
+  if (authorLogin !== 'dependabot[bot]' && authorLogin !== 'dependabot' && detectWocsProgram(prBody)) {
+    await github.rest.issues.addLabels({
+      owner,
+      repo,
+      issue_number: prNumber,
+      labels: [WOCS_LABEL],
+    });
+  }
+
   if (isMaintainerOrDependabot(authorLogin, authorAssociation, owner)) {
     return { status: 'exempt', reasons: [] };
   }

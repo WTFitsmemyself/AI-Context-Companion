@@ -14,6 +14,14 @@ Closes #
 - [ ] Design / UI / Motion (`design`)
 - [ ] Maintenance / Chore / Tests (`chore`, `test`)
 
+## Contribution Program
+
+<!-- Select the program you are contributing under (or write the program name next to Other). -->
+- [ ] Winter of Social Code (WoCS)
+- [ ] Social Winter of Code (SWoC Season 7)
+- [ ] Independent / Open Source Contributor
+- [ ] Other: <!-- e.g., GSSoC, Hacktoberfest -->
+
 ## Summary of Implementation
 
 - 

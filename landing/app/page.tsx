@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import dynamic from "next/dynamic";
@@ -39,6 +39,7 @@ import IntroAnimation from "@/components/ui/scroll-morph-hero";
 import ScatteredAbout from "@/components/ui/scattered-about";
 import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
 import { SUPPORT_CONFIG, getVisibleSupportButtons } from "@/lib/support";
+import { getChromeStoreUrl } from "@/lib/chrome-store-url";
 import SupportCheckout from "@/components/SupportCheckout";
 const Compare = dynamic(() => import("@/components/ui/compare").then((m) => m.Compare), { ssr: false });
 const Testimonials3D = dynamic(() => import("@/components/ui/3d-testimonials"), { ssr: false });
@@ -147,40 +148,44 @@ const faqs = [
     a: "A raw transcript contains 40+ messages, 8,000+ redundant tokens, failed experiments, and leaked API keys. Feeding that to another AI confuses it. A Context Capsule distills your conversation into ~280 tokens: Core Goal, Attempted Fixes, Architectural Decisions, and Sanitized Code Diffs.",
   },
   {
-    q: "Is AI Context Companion open-source?",
-    a: "No, AI Context Companion is developed as a secure, private proprietary product. Your purchase and licensing support ongoing feature development, security audits, and multi-model API maintenance.",
+    q: "Is AI Context Companion free and open-source?",
+    a: "Yes. AI Context Companion is 100% free and open-source under the MIT License. You can use, modify, and distribute the software in accordance with the license terms.",
+  },
+  {
+    q: "Do I need an account to use AI Context Companion?",
+    a: "No. AI Context Companion requires no account or login. Its features are available without signing in or creating an account.",
   },
   {
     q: "Do I need my own API keys to use AI Context Companion?",
-    a: "No. The core features—including in-browser context capture, 1-click clipboard handoffs, rate limit tracking, and secret sanitization—work completely free with zero API keys. Bring-Your-Own-Key (BYOK) is optional if you want ultra-fast background AI synthesis via Groq or Gemini 2.0 Flash.",
+    a: "No. The core features work without API keys. Bring Your Own Key (BYOK) is optional for users who want to connect supported AI providers for background AI synthesis.",
   },
   {
-    q: "How does the Team / Studio plan work?",
-    a: "The Team / Studio plan is designed for engineering squads and studios to sync shared prompt libraries and team knowledge capsules. It is currently in priority waitlist mode—you can join for free with zero upfront payment to get early access.",
-  },
-  {
-    q: "Can I cancel my subscription anytime, and what happens to my saved data?",
-    a: "Yes, you can cancel your monthly subscription at any time with zero penalty. When canceled, your Pro or Team features remain active until the end of your current billing period with no further charges. All your locally saved capsules remain in your browser forever.",
+    q: "How can I support AI Context Companion?",
+    a: "AI Context Companion is free to use, and support is entirely voluntary. If you find it useful, you can optionally support its continued development through the support options on our website. No contribution is required to access any feature.",
   },
 ];
 
 export default function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [copiedSnippet, setCopiedSnippet] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const copyResetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [mobileCompareTab, setMobileCompareTab] = useState<"raw" | "capsule">("capsule");
 
-  const handleCopySnippet = () => {
-    navigator.clipboard.writeText("## AI Context Capsule\n🎯 Goal: Multi-model handoff\n⚡ Tokens: 280\n🔒 Secrets: Redacted");
-    setCopiedSnippet(true);
-    setTimeout(() => setCopiedSnippet(false), 2000);
+  const handleCopySnippet = async () => {
+    clearTimeout(copyResetTimer.current);
+    setCopyStatus("idle");
+    try {
+      // Throws if the Clipboard API is unavailable or the write is rejected
+      await navigator.clipboard.writeText("## AI Context Capsule\n🎯 Goal: Multi-model handoff\n⚡ Tokens: 280\n🔒 Secrets: Redacted");
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+    clearTimeout(copyResetTimer.current);
+    copyResetTimer.current = setTimeout(() => setCopyStatus("idle"), 2000);
   };
 
-  const rawStoreUrl =
-    process.env.NEXT_PUBLIC_CHROME_STORE_URL ||
-    "https://chromewebstore.google.com/detail/ai-context-companion/dchpdeefnchcehnjjeggbamkmehhmahp";
-  const CHROME_STORE_URL = rawStoreUrl.includes("utm_source=")
-    ? rawStoreUrl
-    : `${rawStoreUrl}${rawStoreUrl.includes("?") ? "&" : "?"}utm_source=website`;
+  const CHROME_STORE_URL = getChromeStoreUrl("website");
 
   return (
     <div className="relative min-h-screen bg-[#FAFAF8] text-zinc-900 selection:bg-amber-100 selection:text-amber-900 font-sans">
@@ -377,8 +382,10 @@ export default function LandingPage() {
                 onClick={handleCopySnippet}
                 className="inline-flex items-center gap-1 text-[10px] font-bold bg-white px-2 py-0.5 rounded border border-emerald-300 text-emerald-800 hover:bg-emerald-50"
               >
-                {copiedSnippet ? <Check className="size-3" /> : <Copy className="size-3" />}
-                {copiedSnippet ? "Copied" : "Copy Sample"}
+                {copyStatus === "copied" ? <Check className="size-3" /> : <Copy className="size-3" />}
+                <span aria-live="polite">
+                  {copyStatus === "copied" ? "Copied" : copyStatus === "failed" ? "Copy failed, retry" : "Copy Sample"}
+                </span>
               </button>
             </div>
           </div>

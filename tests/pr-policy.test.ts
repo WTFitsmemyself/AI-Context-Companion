@@ -1,8 +1,10 @@
 import fs from 'fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  detectWocsProgram,
   extractLinkedIssueNumbers,
   validatePullRequestPolicy,
+  WOCS_LABEL,
 } from '../.github/scripts/pr-policy.mjs';
 import {
   parseAndValidateLabelsYaml,
@@ -162,6 +164,60 @@ describe('Phase 4 PR Policy & Label Sync', () => {
     });
     expect(updated).toEqual(['bug']);
     expect(created).toContain('needs-triage');
+    expect(created).toContain('wocs');
+    expect(created).toContain('level 1');
+    expect(created).toContain('level 2');
+    expect(created).toContain('level 3');
     expect(res.preservedCount).toBe(1);
+  });
+
+  it('detects Winter of Social Code only when checked or explicitly written and applies wocs label', async () => {
+    const uncheckedBody = `
+## Contribution Program
+- [ ] Winter of Social Code (WoCS)
+- [x] Independent / Open Source Contributor
+`;
+    expect(detectWocsProgram(uncheckedBody)).toBe(false);
+
+    const checkedBody = `
+Closes #15
+## Contribution Program
+- [x] Winter of Social Code (WoCS)
+- [ ] Independent / Open Source Contributor
+`;
+    expect(detectWocsProgram(checkedBody)).toBe(true);
+    expect(detectWocsProgram('## Contribution Program\n- [ ] Winter of Social Code (WoCS)\n- [ ] Other: WoCS')).toBe(true);
+
+    const addLabels = vi.fn(async () => {});
+    const mock = createPrMock({
+      issues: new Map([
+        [
+          15,
+          {
+            state: 'open',
+            labels: [{ name: 'ready-for-contribution' }],
+            assignees: [{ login: 'alice' }],
+          },
+        ],
+      ]),
+    });
+    (mock.github.rest.issues as any).addLabels = addLabels;
+
+    await validatePullRequestPolicy({
+      github: mock.github,
+      owner: 'vib3withsimran',
+      repo: 'AI-Context-Companion',
+      prNumber: 303,
+      prBody: checkedBody,
+      authorLogin: 'alice',
+      authorAssociation: 'CONTRIBUTOR',
+    });
+
+    expect(addLabels).toHaveBeenCalledWith(
+      expect.objectContaining({
+        issue_number: 303,
+        labels: [WOCS_LABEL],
+      }),
+    );
   });
 });

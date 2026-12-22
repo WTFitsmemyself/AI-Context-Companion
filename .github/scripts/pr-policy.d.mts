@@ -1,3 +1,6 @@
+export const WOCS_LABEL: string;
+export function detectWocsProgram(prBody: string): boolean;
+
 export function extractLinkedIssueNumbers(
   prBody: string,
   owner: string,

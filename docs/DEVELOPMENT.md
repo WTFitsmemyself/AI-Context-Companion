@@ -47,7 +47,7 @@ pnpm run dev
 
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** and select `.output/chrome-mv3`.
+3. Click **Load unpacked** and select `.output/chrome-mv3-dev` while the development server is running. To test a production build after `pnpm run build`, select `.output/chrome-mv3`.
 4. Reload any already-open AI chat tabs (`claude.ai`, `chatgpt.com`, etc.) so content scripts attach.
 
 ### Typecheck, Test, Build & Package
@@ -68,6 +68,24 @@ pnpm run compile; if ($LASTEXITCODE -eq 0) { pnpm test }; if ($LASTEXITCODE -eq 
 - `pnpm test` — Runs the Vitest unit test suite (`happy-dom` environment).
 - `pnpm run build` — Outputs the production MV3 bundle to `.output/chrome-mv3`.
 - `pnpm run zip` — Packages `.output/ai-context-companion-<version>-chrome.zip`.
+
+### Linting (ESLint)
+
+The root browser extension uses ESLint with JavaScript, TypeScript, React, and React Hooks rules.
+
+```bash
+# Check for lint issues
+pnpm lint
+
+# Automatically fix supported issues
+pnpm lint:fix
+```
+
+- `pnpm lint` — Checks the root extension code using the flat ESLint configuration in `eslint.config.js`.
+- `pnpm lint:fix` — Applies automatic fixes where ESLint supports them. Review the resulting changes before committing.
+- Existing codebase violations are currently reported as warnings during gradual adoption. New errors should be resolved before submitting a contribution.
+
+The ESLint configuration excludes generated files, dependencies, build outputs, and the independently maintained `landing/` and `promo-video/` projects.
 
 ---
 
@@ -113,7 +131,7 @@ Configuration lives in [.prettierrc.json](../.prettierrc.json), [.prettierignore
 
 **Note**: `landing/` uses double quotes via a Prettier override (`singleQuote: false`) so its existing style is preserved when repo-wide formatting runs.
 
-Repository-wide formatting is intentionally deferred; avoid running `pnpm run format` over the whole repository in unrelated pull requests. There is currently no ESLint configuration. If ESLint is introduced, add `eslint-config-prettier` before enabling formatting checks in CI.
+Repository-wide formatting is intentionally deferred; avoid running `pnpm run format` over the whole repository in unrelated pull requests. ESLint handles code-quality and static-analysis rules, while Prettier handles formatting. Keep their configurations separate.
 
 ---
 

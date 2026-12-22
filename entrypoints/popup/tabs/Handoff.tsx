@@ -11,6 +11,8 @@ import { track } from '@/lib/analytics';
 import { DEFAULT_CAPSULE_OPTIONS, type CapsuleOptions, type Conversation, type Handoff as H, type ProviderId } from '@/lib/types';
 import CodeHandoff from './CodeHandoff';
 
+const INITIAL_VISIBLE_HANDOFFS = 6;
+
 export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const [text, setText] = useState('');
   const [conv, setConv] = useState<Conversation | null>(null);
@@ -25,6 +27,10 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
   const [supportDismissedAt, setSupportDismissedAt] = useItem<number>(supportBannerDismissedAtItem, 0);
   const [handoffSuccess, setHandoffSuccess] = useState(false);
   const [mode, setMode] = useState<'chat' | 'code'>('chat');
+  const [showAllHistory, setShowAllHistory] = useState(false);
+
+  const hasMoreHistory = history.length > INITIAL_VISIBLE_HANDOFFS;
+  const visibleHistory = showAllHistory && hasMoreHistory ? history : history.slice(0, INITIAL_VISIBLE_HANDOFFS);
 
   const capture = async () => {
     setBusy(true);
@@ -240,11 +246,15 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
 
       {history.length > 0 && (
         <Card className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-white/50">Saved handoffs</span>
-          {history.slice(0, 6).map((h) => (
+          <div className="flex items-center justify-between">
+            <span className="text-[12px] text-white/50">Saved handoffs</span>
+            {hasMoreHistory && <span className="text-[11px] text-white/40">{history.length} saved</span>}
+          </div>
+          {visibleHistory.map((h) => (
             <div key={h.id} className="flex items-center justify-between gap-2">
               <button
-                className="min-w-0 text-left"
+                type="button"
+                className="min-w-0 flex-1 text-left"
                 onClick={() => {
                   setText(h.content);
                   setConv(null);
@@ -255,14 +265,31 @@ export default function Handoff({ onOpenSettings }: { onOpenSettings?: () => voi
                 <Muted>{new Date(h.createdAt).toLocaleDateString()}</Muted>
               </button>
               <button
-                aria-label="Delete"
+                type="button"
+                aria-label={`Delete ${h.title}`}
                 className="text-white/30 hover:text-rose-300"
-                onClick={() => setHistory(history.filter((x) => x.id !== h.id))}
+                onClick={() => {
+                  const next = history.filter((x) => x.id !== h.id);
+                  if (next.length <= INITIAL_VISIBLE_HANDOFFS) {
+                    setShowAllHistory(false);
+                  }
+                  setHistory(next);
+                }}
               >
                 ✕
               </button>
             </div>
           ))}
+          {hasMoreHistory && (
+            <button
+              type="button"
+              aria-expanded={showAllHistory}
+              onClick={() => setShowAllHistory((prev) => !prev)}
+              className="mt-1 self-start text-[12px] font-medium text-sky-300 transition hover:text-sky-200"
+            >
+              {showAllHistory ? 'Show fewer' : `Show ${history.length - INITIAL_VISIBLE_HANDOFFS} more`}
+            </button>
+          )}
         </Card>
       )}
 

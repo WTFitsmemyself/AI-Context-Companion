@@ -15,6 +15,7 @@ AI Context Companion uses GitHub Actions to enforce the **issue-first** contribu
 | **Sync Repository Labels** | [.github/workflows/labels.yml](../.github/workflows/labels.yml) | `push` to `main` (`.github/labels.yml`) + `workflow_dispatch` (`dry_run`) | `issues: write` |
 | **PR Policy Check (Advisory)** | [.github/workflows/pr-policy.yml](../.github/workflows/pr-policy.yml) | `pull_request_target` (`opened`, `edited`, `reopened`, `synchronize`, `ready_for_review`) | `pull-requests: write`, `issues: read` |
 | **PR Summary & Status Labels** | [.github/workflows/pr-status.yml](../.github/workflows/pr-status.yml) | `workflow_run` (`CI/CD Pipeline` `completed`) | `issues: write`, `pull-requests: write`, `actions: read` |
+| **PR Conflict Label Sync** | [.github/workflows/pr-conflicts.yml](../.github/workflows/pr-conflicts.yml) | `push` (`main`) & `pull_request_target` (`opened`, `reopened`, `synchronize`) | `pull-requests: write`, `issues: write` |
 
 `assign.yml` and `assignment-expiry.yml` share `.github/scripts/assignment-policy.mjs` and run inside the same repository-wide concurrency group:
 

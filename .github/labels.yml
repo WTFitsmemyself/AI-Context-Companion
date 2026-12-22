@@ -59,6 +59,10 @@
   color: d93f0b
   description: CI/CD checks failed; author fixes required before merge
 
+- name: "resolve conflicts"
+  color: d73a4a
+  description: PR has merge conflicts with main that must be resolved
+
 # Project Area
 - name: "area: extension"
   color: 1d76db
@@ -87,3 +91,20 @@
 - name: "area: ci-cd"
   color: ededed
   description: GitHub Actions workflows and automation
+
+# Program & WoCS Guidelines
+- name: wocs
+  color: 0052cc
+  description: Contribution under Winter of Social Code (WoCS)
+
+- name: "level 1"
+  color: bfd4f2
+  description: WoCS Level 1 contribution
+
+- name: "level 2"
+  color: 7fa8e8
+  description: WoCS Level 2 contribution
+
+- name: "level 3"
+  color: 3b76d4
+  description: WoCS Level 3 contribution
