@@ -36,12 +36,13 @@ describe('Saved handoff retention', () => {
 
   it('applies the cap to what survives expiry, not to the expired entries', () => {
     const expired = Array.from({ length: 5 }, (_, i) => handoff(now - 400 * DAY, `old${i}`));
-    const fresh = Array.from({ length: 3 }, (_, i) => handoff(now - i * 1000, `new${i}`));
+    const fresh = Array.from({ length: 55 }, (_, i) => handoff(now - i * 1000, `new${i}`));
+    const retained = retainHandoffs([...expired, ...fresh], now);
 
-    expect(retainHandoffs([...expired, ...fresh], now).map((h) => h.id)).toEqual([
-      'new0',
-      'new1',
-      'new2',
-    ]);
+    expect(retained).toHaveLength(SAVED_HANDOFFS_LIMIT);
+    // Capping first would keep old0..old4 and drop the five newest, so these two
+    // rows are what tell the two orders apart.
+    expect(retained.map((h) => h.id)).not.toContain('old0');
+    expect(retained.at(-1)?.id).toBe(`new${SAVED_HANDOFFS_LIMIT - 1}`);
   });
 });
